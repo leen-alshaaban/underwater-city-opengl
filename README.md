@@ -14,7 +14,12 @@
 2. Click **Build** (CMake automatically copies `shaders/` and `textures/` to `build/`).
 3. Click **Run** (`▷`).
 
-## دليل باقي الفريق (الطلاب 4، 5، 6) لإضافة مناطقهم بدون تعارض
+
+ --Amusement Zone Guide 
+ ##Controls 
+ 1 - *starts and stops the Ferris wheel rotation:'M'
+ 
+## دليل باقي الفريق (الطلاب 5، 6) لإضافة مناطقهم بدون تعارض
 1. أنشئ فرعك الخاص قبل التعديل:
    ```bash
    git checkout -b zone-yourname
