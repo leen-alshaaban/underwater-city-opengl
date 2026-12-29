@@ -15,8 +15,8 @@
 3. Click **Run** (`▷`).
 
 
- --Amusement Zone Guide 
- ##Controls 
+ ## Amusement Zone Guide 
+ Controls 
  1 - *starts and stops the Ferris wheel rotation:'M'
  
 ## دليل باقي الفريق (الطلاب 5، 6) لإضافة مناطقهم بدون تعارض
