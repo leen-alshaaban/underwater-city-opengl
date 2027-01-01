@@ -15,8 +15,11 @@
 #include "core/Collision.h"
 #include "core/SceneObject.h"
 #include "core/CameraController.h"
+#include "core/SoundManager.h"
 #include "zones/HousesZone.h"
 #include "zones/RestaurantZone.h"
+#include "zones/AmusementZone.h"
+#include "zones/HarborRocketZone.h"
 
 using namespace std;
 using namespace glm;
@@ -27,6 +30,7 @@ int SCR_HEIGHT = 720;
 // الكاميرا تبدأ أمام مطعم سلطع برغر مباشرة (وحي المنازل على اليسار)
 CameraController camCtrl(vec3(24.0f, 3.2f, 7.0f));
 CollisionManager collisionMgr;
+SoundManager soundMgr;
 vector<unique_ptr<SceneObject>> zones;
 
 float lastX = SCR_WIDTH / 2.0f;
@@ -72,14 +76,13 @@ public:
     void drawOpaque(Shader& shader) override {
         applyMaterial(shader, mat4(1.0f), TextureUtils::texColor(sandTex, vec4(0.82f, 0.74f, 0.52f, 1.0f)), sandTex.id);
         seabed.draw();
-mat4 m;
-vec4 roadCol = TextureUtils::texColor(roadTex, vec4(0.35f, 0.38f, 0.42f, 1.0f), vec4(0.62f, 0.64f, 0.68f, 1.0f));
-for (float rx = -52.5f; rx <= 52.5f; rx += 5.0f) {
-     m = translate(mat4(1.0f), vec3(rx, 0.04f, 0.0f));
-    applyMaterial(shader, m, roadCol, roadTex.id);
-    road.draw();
-}
-
+        mat4 m;
+        vec4 roadCol = TextureUtils::texColor(roadTex, vec4(0.35f, 0.38f, 0.42f, 1.0f), vec4(0.62f, 0.64f, 0.68f, 1.0f));
+        for (float rx = -52.5f; rx <= 52.5f; rx += 5.0f) {
+            m = translate(mat4(1.0f), vec3(rx, 0.04f, 0.0f));
+            applyMaterial(shader, m, roadCol, roadTex.id);
+            road.draw();
+        }
 
         float yaw = atan2(boatDir.x, boatDir.z);
         m = translate(mat4(1.0f), boatPos - vec3(0.0f, 0.9f, 0.0f));
@@ -188,10 +191,11 @@ int main() {
 
     GLuint whiteTex = TextureUtils::createWhiteTexture();
 
-    // Orbit يدور حول منتصف المدينة (يعرض حي المنازل والمطعم معاً)
+    // Orbit يدور حول منتصف المدينة (يعرض حي المنازل والمطعم والميناء معاً)
     camCtrl.orbitTarget = vec3(3.0f, 4.0f, -12.0f);
     camCtrl.orbitDistance = 52.0f;
-	    // تسجيل مناطق المدينة
+
+    // تسجيل مناطق المدينة
     auto seabedZone = make_unique<BaseSeabed>();
     BaseSeabed* seabedPtr = seabedZone.get();
     zones.push_back(move(seabedZone));
@@ -204,15 +208,26 @@ int main() {
     RestaurantZone* restPtr = restZone.get();
     zones.push_back(move(restZone));
 
+    auto amusementZone = make_unique<AmusementZone>();
+    zones.push_back(move(amusementZone));
+
+    auto harborZone = make_unique<HarborRocketZone>();
+    HarborRocketZone* harborPtr = harborZone.get();
+    zones.push_back(move(harborZone));
+
     for (auto& z : zones) {
         z->init(whiteTex);
         z->registerCollisions(collisionMgr);
     }
 
+    soundMgr.init("./sounds/");
+
     cout << "=== Controls ===" << endl;
     cout << "1: Free Roam | 2: Orbit | 3: Driver's Seat | F: Flashlight" << endl;
     cout << "Houses:     E = Pineapple Door | L = Pineapple Lamp" << endl;
     cout << "Restaurant: R = Double Doors   | T = Curtains | K = Restaurant Lamp" << endl;
+    cout << "Amusement:  M = Pause / Resume Rides" << endl;
+    cout << "Harbor/S5:  P = Launch Rocket | O = Reset Rocket | N = Mute/Unmute Sound" << endl;
 
     while (!glfwWindowShouldClose(window)) {
         float currentFrame = static_cast<float>(glfwGetTime());
@@ -223,6 +238,11 @@ int main() {
 
         for (auto& z : zones)
             z->update(deltaTime, currentFrame);
+
+        soundMgr.updateByPosition(camCtrl.getPosition());
+        if (harborPtr && harborPtr->consumeLaunchSoundEvent()) {
+            soundMgr.playRocketLaunch();
+        }
 
         camCtrl.setDriverTransform(seabedPtr->boatPos + vec3(0.0f, 0.7f, 0.0f), seabedPtr->boatDir);
 
@@ -270,6 +290,7 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
     else if (key == GLFW_KEY_2) camCtrl.setMode(CameraMode::ORBIT);
     else if (key == GLFW_KEY_3) camCtrl.setMode(CameraMode::DRIVERS_SEAT);
     else if (key == GLFW_KEY_F) flashlightOn = !flashlightOn;
+    else if (key == GLFW_KEY_N) soundMgr.toggleMute();
     else {
         for (auto& z : zones)
             z->onKeyPress(key);

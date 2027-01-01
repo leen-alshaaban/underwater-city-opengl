@@ -87,6 +87,7 @@ target_link_libraries(GLProject PRIVATE
     glfw3
     assimp
     spdlog
+    winmm
     OpenGL::GL
 )
 else()
