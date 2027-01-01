@@ -18,8 +18,13 @@
  ## Amusement Zone Guide 
  Controls 
   - **starts and stops the Ferris wheel rotation:'M'
- 
-## دليل باقي الفريق (الطلاب 5، 6) لإضافة مناطقهم بدون تعارض
+ ## Harbor & Rocket Zone Guide
+Controls:
+- **Launches the rocket (Sine Wave):** `P`
+- **Returns/lands the rocket:** `O`
+- **Mutes/unmutes zone sounds:** `N`
+
+## دليل باقي الفريق (الطالب 6) لإضافة مناطقهم بدون تعارض
 1. أنشئ فرعك الخاص قبل التعديل:
    ```bash
    git checkout -b zone-yourname
